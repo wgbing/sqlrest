@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel("参数信息")
+@ApiModel("入参信息")
 public class ItemParam implements Serializable {
 
   @ApiModelProperty("参数名")
