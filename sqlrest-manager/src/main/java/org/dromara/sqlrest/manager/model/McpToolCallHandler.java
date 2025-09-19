@@ -70,7 +70,7 @@ public class McpToolCallHandler {
     rootNode.put(FN_ID, FV_ID);
     ObjectNode propertiesNode = objectMapper.createObjectNode();
     ArrayNode rootRequired = objectMapper.createArrayNode();
-    if (null!=params && params.size()>0) {
+    if (CollectionUtils.isNotEmpty(params)) {
       for (ItemParam param : params) {
         ObjectNode node = objectMapper.createObjectNode();
         if (param.getIsArray()) {
