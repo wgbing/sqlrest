@@ -105,7 +105,7 @@ public final class DataSourceUtils {
     ds.setMaxLifetime(TimeUnit.MINUTES.toMillis(60));
     ds.setConnectionTimeout(TimeUnit.SECONDS.toMillis(60));
     ds.setIdleTimeout(MAX_TIMEOUT_MS);
-
+    decrypt(properties);//解密
     SimpleDataSource dataSource = new SimpleDataSource(
         createURLClassLoader(driverPath, properties.getDriver()),
         properties.getUrl(),
@@ -151,6 +151,33 @@ public final class DataSourceUtils {
       }
     }
     return urlClassLoader;
+  }
+
+
+  /*
+  AesUtil加密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
+   */
+  private void encrypt(DataSourceEntity dataSourceEntity) {
+    try {
+      dataSourceEntity.setUsername(AesUtil.encryptString(dataSourceEntity.getUsername()));
+      dataSourceEntity.setPassword(AesUtil.encryptString(dataSourceEntity.getPassword()));
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
+  }
+
+  /*
+  AesUtil解密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
+   */
+  private void decrypt(DataSourceEntity dataSourceEntity) {
+    try {
+      dataSourceEntity.setUsername(AesUtil.decryptString(dataSourceEntity.getUsername()));
+      dataSourceEntity.setPassword(AesUtil.decryptString(dataSourceEntity.getPassword()));
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+
   }
 
 }
