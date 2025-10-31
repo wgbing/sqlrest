@@ -28,6 +28,8 @@ import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.crypto.symmetric.AES;
 
 @Slf4j
 @UtilityClass
@@ -38,7 +40,7 @@ public final class DataSourceUtils {
 
   private static final Map<String, URLClassLoader> classLoaderMap = new ConcurrentHashMap<>();
   private static final Map<Long, Pair<DataSourceEntity, HikariDataSource>> datasourceMap = new ConcurrentHashMap<>();
-
+  private static final byte[] KEY = "6635BC05BC357FEC7A85FDB9C972AD01".getBytes();
   public static HikariDataSource getHikariDataSource(DataSourceEntity entity, String driverPath) {
     if (!datasourceMap.containsKey(entity.getId())) {
       HikariDataSource ds = createDataSource(entity, driverPath);
@@ -155,27 +157,33 @@ public final class DataSourceUtils {
 
 
   /*
-  AesUtil加密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
+  加密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
    */
-  private void encrypt(DataSourceEntity dataSourceEntity) {
+  public void encrypt(DataSourceEntity dataSourceEntity) {
     try {
-      dataSourceEntity.setUsername(AesUtil.encryptString(dataSourceEntity.getUsername()));
-      dataSourceEntity.setPassword(AesUtil.encryptString(dataSourceEntity.getPassword()));
+      // 使用hutool的AES加密
+      AES aes = SecureUtil.aes(KEY);
+      dataSourceEntity.setUsername(aes.encryptHex(dataSourceEntity.getUsername()));
+      dataSourceEntity.setPassword(aes.encryptHex(dataSourceEntity.getPassword()));
     } catch (Exception e) {
       e.printStackTrace();
+      log.error("encrypt error:", e.getMessage());
     }
 
   }
 
   /*
-  AesUtil解密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
+  解密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
    */
-  private void decrypt(DataSourceEntity dataSourceEntity) {
+  public void decrypt(DataSourceEntity dataSourceEntity) {
     try {
-      dataSourceEntity.setUsername(AesUtil.decryptString(dataSourceEntity.getUsername()));
-      dataSourceEntity.setPassword(AesUtil.decryptString(dataSourceEntity.getPassword()));
+      // 使用hutool的AES解密
+      AES aes = SecureUtil.aes(KEY);
+      dataSourceEntity.setUsername(aes.decryptStr(dataSourceEntity.getUsername()));
+      dataSourceEntity.setPassword(aes.decryptStr(dataSourceEntity.getPassword()));
     } catch (Exception e) {
       e.printStackTrace();
+      log.error("decrypt error:", e.getMessage());
     }
 
   }

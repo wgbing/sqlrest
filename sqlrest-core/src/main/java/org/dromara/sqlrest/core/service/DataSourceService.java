@@ -41,7 +41,6 @@ import org.dromara.sqlrest.core.dto.DatasourceDetailResponse;
 import org.dromara.sqlrest.core.dto.EntityIdNameResponse;
 import org.dromara.sqlrest.core.dto.EntitySearchRequest;
 import org.dromara.sqlrest.core.dto.MetadataColumnResponse;
-import org.dromara.sqlrest.core.util.AesUtil;
 import org.dromara.sqlrest.core.util.DataSourceUtils;
 import org.dromara.sqlrest.persistence.dao.ApiAssignmentDao;
 import org.dromara.sqlrest.persistence.dao.DataSourceDao;
@@ -76,7 +75,7 @@ public class DataSourceService {
       return list.stream().map(dataSourceEntity -> {
         DatasourceDetailResponse response = new DatasourceDetailResponse();
 
-        decrypt(dataSourceEntity);// 解密
+        DataSourceUtils.decrypt(dataSourceEntity);// 解密
 
         BeanUtil.copyProperties(dataSourceEntity, response);
         return response;
@@ -89,7 +88,7 @@ public class DataSourceService {
   public DatasourceDetailResponse getDetailById(Long id) {
     DataSourceEntity dataSourceEntity = dataSourceDao.getById(id);
     DatasourceDetailResponse response = new DatasourceDetailResponse();
-    decrypt(dataSourceEntity);// 解密
+    DataSourceUtils.decrypt(dataSourceEntity);// 解密
     BeanUtil.copyProperties(dataSourceEntity, response);
     return response;
   }
@@ -126,7 +125,7 @@ public class DataSourceService {
         .getVersionDriverFile(dataSourceEntity.getType(),
             dataSourceEntity.getVersion());
     String driverPath = driverPathFile.getAbsolutePath();
-    encrypt(dataSourceEntity);//页面传过来的密码是明文，需要加密
+    DataSourceUtils.encrypt(dataSourceEntity);//页面传过来的密码是明文，需要加密
     HikariDataSource ds = DataSourceUtils.createDataSource(dataSourceEntity, driverPath);
     try {
       testConnection(ds, request.getType());
@@ -161,7 +160,7 @@ public class DataSourceService {
     BeanUtil.copyProperties(request, dataSourceEntity);
 
     validJdbcUrlFormat(dataSourceEntity);
-    encrypt(dataSourceEntity);//加密
+    DataSourceUtils.encrypt(dataSourceEntity);//加密
     dataSourceDao.insert(dataSourceEntity);
   }
 
@@ -179,7 +178,7 @@ public class DataSourceService {
     BeanUtil.copyProperties(request, dataSourceEntity);
 
     validJdbcUrlFormat(dataSourceEntity);
-    encrypt(dataSourceEntity);//加密
+    DataSourceUtils.encrypt(dataSourceEntity);//加密
     dataSourceDao.updateById(dataSourceEntity);
     DataSourceUtils.dropHikariDataSource(request.getId());
   }
@@ -418,29 +417,4 @@ public class DataSourceService {
     }
   }
 
-  /*
-  AesUtil加密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
-   */
-  private void encrypt(DataSourceEntity dataSourceEntity) {
-    try {
-      dataSourceEntity.setUsername(AesUtil.encryptString(dataSourceEntity.getUsername()));
-      dataSourceEntity.setPassword(AesUtil.encryptString(dataSourceEntity.getPassword()));
-    } catch (Exception e) {
-      e.printStackTrace();
-    }
-
-  }
-
-  /*
-  AesUtil解密dataSourceEntity.getUsername()和dataSourceEntity.getPassword()
-   */
-  private void decrypt(DataSourceEntity dataSourceEntity) {
-    try {
-      dataSourceEntity.setUsername(AesUtil.decryptString(dataSourceEntity.getUsername()));
-      dataSourceEntity.setPassword(AesUtil.decryptString(dataSourceEntity.getPassword()));
-    } catch (Exception e) {
-      e.printStackTrace();
-    }
-
-  }
 }
