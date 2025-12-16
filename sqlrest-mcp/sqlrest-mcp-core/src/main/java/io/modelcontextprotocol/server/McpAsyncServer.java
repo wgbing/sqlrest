@@ -853,8 +853,8 @@ public class McpAsyncServer {
 
 		private McpServerSession.RequestHandler<Void> setLoggerRequestHandler() {
 			return (exchange, params) -> {
-				this.minLoggingLevel = objectMapper.convertValue(params, new TypeReference<LoggingLevel>() {
-				});
+				this.minLoggingLevel = objectMapper.convertValue(params, new TypeReference<McpSchema.SettingLoggingLevelRequest>() {
+				}).getLevel();
 
 				return Mono.empty();
 			};
@@ -1458,8 +1458,8 @@ public class McpAsyncServer {
 		 */
 		private McpClientSession.RequestHandler<Void> setLoggerRequestHandler() {
 			return params -> {
-				this.minLoggingLevel = transport.unmarshalFrom(params, new TypeReference<LoggingLevel>() {
-				});
+				this.minLoggingLevel = transport.unmarshalFrom(params, new TypeReference<McpSchema.SettingLoggingLevelRequest>() {
+				}).getLevel();
 
 				return Mono.empty();
 			};
