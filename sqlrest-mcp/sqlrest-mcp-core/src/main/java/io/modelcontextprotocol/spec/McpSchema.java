@@ -1127,6 +1127,12 @@ public final class McpSchema {
 		LoggingLevel level;
 	}
 
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	@Data
+	@NoArgsConstructor
+	public static class EmptyResult {
+	}
+
 	/**
 	 * The Model Context Protocol (MCP) provides a standardized way for servers to send
      * structured log messages to clients. Clients can control logging verbosity by
